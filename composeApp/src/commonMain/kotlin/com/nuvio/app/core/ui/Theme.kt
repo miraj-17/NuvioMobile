@@ -1,6 +1,7 @@
 package com.nuvio.app.core.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import com.wexpa.liquidglass.LiquidGlassTheme
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleConfiguration
@@ -218,11 +219,13 @@ fun NuvioTheme(
         LocalAppTheme provides appTheme,
         LocalThemePalette provides palette,
     ) {
-        MaterialTheme(
-            colorScheme = colorScheme,
-            typography = NuvioTypography,
-        ) {
-            SkeletonAnimationProvider(content = content)
+        LiquidGlassTheme(background = if (amoled) Color.Black else palette.background) {
+            MaterialTheme(
+                colorScheme = colorScheme,
+                typography = NuvioTypography,
+            ) {
+                SkeletonAnimationProvider(content = content)
+            }
         }
     }
 }

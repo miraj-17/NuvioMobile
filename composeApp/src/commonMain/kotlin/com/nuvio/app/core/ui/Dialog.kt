@@ -56,6 +56,7 @@ fun DialogSurface(
     BasicAlertDialog(onDismissRequest = onDismissRequest, properties = properties) {
         Surface(
             modifier = modifier
+                .cineVerseGlass(tokens.shapes.dialog)
                 .fillMaxWidth()
                 .widthIn(max = tokens.components.dialogMaxWidth),
             shape = tokens.shapes.dialog,

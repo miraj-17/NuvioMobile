@@ -2,6 +2,7 @@ package com.nuvio.app.features.home.components
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -327,11 +328,16 @@ fun HomeHeroSection(
                         Spacer(modifier = Modifier.height(14.dp))
                         Surface(
                             modifier = Modifier
+                                .border(
+                                    width = 1.dp,
+                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.42f),
+                                    shape = RoundedCornerShape(40.dp),
+                                )
                                 .clickable(enabled = onItemClick != null) {
                                     onItemClick?.invoke(currentItem)
                                 },
-                            color = MaterialTheme.colorScheme.onBackground,
-                            contentColor = MaterialTheme.colorScheme.background,
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.58f),
+                            contentColor = MaterialTheme.colorScheme.onBackground,
                             shape = RoundedCornerShape(40.dp),
                         ) {
                             Text(

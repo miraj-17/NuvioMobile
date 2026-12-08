@@ -56,6 +56,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.wexpa.liquidglass.Glass
+import com.wexpa.liquidglass.glassEffect
 import com.nuvio.app.core.ui.focusedAlignment
 import com.nuvio.app.core.ui.rememberBackdropFocusState
 import com.nuvio.app.core.ui.revealAlpha
@@ -328,6 +330,7 @@ fun HomeHeroSection(
                         Spacer(modifier = Modifier.height(14.dp))
                         Surface(
                             modifier = Modifier
+                                .glassEffect(Glass.Regular, RoundedCornerShape(40.dp))
                                 .border(
                                     width = 1.dp,
                                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.42f),

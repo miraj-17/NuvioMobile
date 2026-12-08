@@ -488,6 +488,7 @@ kotlin {
             dependencies {
                 implementation(files(sherpaOnnxAar).builtBy(downloadAudioSyncRuntime))
                 implementation(libs.compose.uiToolingPreview)
+                implementation("dev.shayxo.liquidglass:liquidglass:1.0.0")
                 implementation(libs.androidx.appcompat)
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.core.splashscreen)
@@ -539,7 +540,6 @@ kotlin {
             }
         }
         commonMain.dependencies {
-            implementation("dev.shayxo.liquidglass:liquidglass:1.0.0")
             implementation("io.coil-kt.coil3:coil-compose:${libs.versions.coil.get()}") {
                 exclude(group = "org.jetbrains.skiko", module = "skiko")
             }

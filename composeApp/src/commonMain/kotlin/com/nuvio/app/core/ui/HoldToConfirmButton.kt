@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /**
@@ -60,19 +61,21 @@ fun HoldToConfirmButton(
                 if (enabled) {
                     detectTapGestures(
                         onPress = {
-                            val animation = launch {
-                                progress.animateTo(
-                                    targetValue = 1f,
-                                    animationSpec = tween(durationMillis = holdDurationMillis),
-                                )
+                            coroutineScope {
+                                val animation = launch {
+                                    progress.animateTo(
+                                        targetValue = 1f,
+                                        animationSpec = tween(durationMillis = holdDurationMillis),
+                                    )
+                                }
+                                val released = tryAwaitRelease()
+                                val completed = animation.isCompleted
+                                animation.cancel()
+                                if (released && completed) {
+                                    onConfirmed()
+                                }
+                                progress.snapTo(0f)
                             }
-                            val released = tryAwaitRelease()
-                            val completed = animation.isCompleted
-                            animation.cancel()
-                            if (released && completed) {
-                                onConfirmed()
-                            }
-                            progress.snapTo(0f)
                         },
                     )
                 }

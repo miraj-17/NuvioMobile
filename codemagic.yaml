@@ -1,0 +1,29 @@
+workflows:
+  cineverse-android:
+    name: CineVerse Android APK
+    max_build_duration: 120
+    instance_type: linux_x2
+
+    environment:
+      java: 17
+
+    scripts:
+      - name: Prepare local properties
+        script: |
+          touch local.properties
+
+      - name: Build CineVerse fullDebug APK
+        script: |
+          ./gradlew :androidApp:assembleFullDebug \
+            -Pnuvio.android.distribution=full \
+            -Pnuvio.ios.distribution=appstore \
+            --stacktrace
+
+    artifacts:
+      - androidApp/build/outputs/apk/full/debug/androidApp-full-debug.apk
+      - androidApp/build/outputs/**/*.apk
+
+    cache:
+      cache_paths:
+        - $HOME/.gradle/caches
+        - $HOME/.gradle/wrapper

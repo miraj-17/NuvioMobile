@@ -35,7 +35,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.nuvio.app.core.ui.glass.GlassBarSurface
+import com.wexpa.liquidglass.Glass
+import com.wexpa.liquidglass.glassEffect
 import com.nuvio.app.core.ui.jelly.JellyMotion
 import com.nuvio.app.core.ui.jelly.JellyTabRow
 import com.nuvio.app.core.ui.jelly.JellyTabTargets
@@ -159,7 +160,11 @@ internal actual fun FloatingNavigationBar(
                                     drawJellyGlow(motion.frame, accentColor.copy(alpha = accentColor.alpha * glowStrength))
                                 },
                         ) {
-                            GlassBarSurface(hazeState, Modifier.matchParentSize(), glowStrength)
+                            Box(
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .glassEffect(Glass.Regular, RoundedCornerShape(50)),
+                            )
                         }
                         Box(
                             Modifier.matchParentSize().drawWithContent {

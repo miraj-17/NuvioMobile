@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import com.nuvio.app.core.ui.HoldToConfirmButton
 import com.nuvio.app.core.ui.NuvioBottomSheetActionRow
 import com.nuvio.app.core.ui.NuvioBottomSheetDivider
 import com.nuvio.app.core.ui.NuvioModalBottomSheet
@@ -106,10 +107,14 @@ internal fun DownloadActionSheet(
                 title = stringResource(Res.string.cw_action_go_to_details),
                 onClick = { dismissAfter(onOpenDetails) },
             )
-            NuvioBottomSheetActionRow(
-                icon = Icons.Rounded.DeleteOutline,
-                title = stringResource(Res.string.action_delete),
-                onClick = { dismissAfter(onDelete) },
+            HoldToConfirmButton(
+                text = stringResource(Res.string.action_delete),
+                onConfirmed = { dismissAfter(onDelete) },
+                modifier = Modifier.padding(
+                    horizontal = tokens.spacing.screenHorizontal,
+                    vertical = NuvioTokens.Space.s12,
+                ),
+                holdDurationMillis = 900,
             )
         }
     }

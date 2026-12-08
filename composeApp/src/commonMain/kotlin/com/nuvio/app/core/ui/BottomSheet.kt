@@ -71,10 +71,10 @@ fun NuvioModalBottomSheet(
                 Column(
                     modifier = modifier
                         .padding(NuvioTokens.Space.s10)
-                        .cineVerseGlass(SheetShape)
                         .clip(SheetShape)
                         .background(containerColor.copy(alpha = 0.78f))
-                        .border(tokens.borders.thin, SurfaceEdge, SheetShape),
+                        .border(tokens.borders.thin, SurfaceEdge, SheetShape)
+                        .cineVerseGlass(SheetShape),
                 ) {
                     if (showDragHandle) {
                         NuvioBottomSheetDragHandle(Modifier.align(Alignment.CenterHorizontally))

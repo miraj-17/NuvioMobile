@@ -489,7 +489,7 @@ kotlin {
                 implementation(files(sherpaOnnxAar).builtBy(downloadAudioSyncRuntime))
                 implementation(libs.compose.uiToolingPreview)
                 implementation("dev.shayxo.liquidglass:liquidglass:1.0.0")
-                implementation(libs.androidx.appcompat)
+                    implementation(libs.androidx.appcompat)
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.core.splashscreen)
                 implementation(libs.androidx.work.runtime)

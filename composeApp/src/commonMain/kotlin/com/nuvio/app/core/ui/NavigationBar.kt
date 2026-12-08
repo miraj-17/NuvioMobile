@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -153,7 +155,25 @@ fun NuvioNavigationBar(
                     Modifier
                 },
             )
-            .background(Color(0xFF1C1C1E).copy(alpha = if (hazeState != null) 0.55f else 0.82f))
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color(0xFF292235).copy(alpha = if (hazeState != null) 0.62f else 0.92f),
+                        Color(0xFF17151E).copy(alpha = if (hazeState != null) 0.72f else 0.96f),
+                    ),
+                ),
+            )
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.30f),
+                        MaterialTheme.nuvio.colors.accent.copy(alpha = 0.28f),
+                        Color.White.copy(alpha = 0.08f),
+                    ),
+                ),
+                shape = RoundedCornerShape(NuvioTokens.Radius.full),
+            )
 
         Box(modifier = pillModifier) {
             Row(

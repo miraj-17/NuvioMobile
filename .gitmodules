@@ -10,3 +10,7 @@
 [submodule "vendor/TorrServer"]
 	path = vendor/TorrServer
 	url = https://github.com/YouROK/TorrServer.git
+
+[submodule "vendor/quickjs-kt"]
+	path = vendor/quickjs-kt
+	url = https://github.com/dokar3/quickjs-kt.git

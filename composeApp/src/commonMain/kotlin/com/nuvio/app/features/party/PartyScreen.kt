@@ -714,9 +714,7 @@ private fun PartyNotificationHost() {
             PartyRepository.events.collect { event ->
                 when (event) {
                     is PartyEvent.MemberJoined -> { PartyChat.playNotificationSoundIfEnabled(); showBanner("Watch party", joinedText.replace("%s", event.name)) }
-                    is PartyEvent.MemberLeft -> { PartyChat.playNotificationSoundIfEnabled(); showBanner("Watch party", leftText.replace("%s", event.name)) }
-                    PartyEvent.Ended -> { PartyChat.playNotificationSoundIfEnabled(); showBanner("Watch party", "The watch party has ended") }
-                    PartyEvent.Removed -> { PartyChat.playNotificationSoundIfEnabled(); showBanner("Watch party", "You were removed from the watch party") }
+                    is PartyEvent.MemberLeft, PartyEvent.Ended, PartyEvent.Removed -> Unit
                     is PartyEvent.MediaChanged -> { PartyChat.playNotificationSoundIfEnabled(); showBanner("Now watching", event.media.title) }
                     is PartyEvent.ControlChanged -> { PartyChat.playNotificationSoundIfEnabled(); showBanner("Party controls", if (event.hostOnly) "Only the host can control playback" else "Everyone can control playback") }
                 }

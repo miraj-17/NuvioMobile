@@ -17,6 +17,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.app_logo_wordmark_cineverse
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ResourceEnvironment
 import org.jetbrains.compose.resources.decodeToImageBitmap
@@ -29,8 +31,9 @@ internal fun AppBrandWordmark(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
     icon: AppIconOption? = null,
+    cineVerse: Boolean = false,
 ) {
-    val resource = rememberAppBrandWordmarkResource(icon)
+    val resource = rememberAppBrandWordmarkResource(icon, cineVerse)
     val environment = rememberResourceEnvironment()
     val bitmap by produceState(AppBrandWordmarkCache[resource], resource, environment) {
         value = AppBrandWordmarkCache.load(resource, environment)
@@ -59,7 +62,8 @@ internal fun PreloadAppBrandWordmark() {
 }
 
 @Composable
-private fun rememberAppBrandWordmarkResource(icon: AppIconOption?): DrawableResource {
+private fun rememberAppBrandWordmarkResource(icon: AppIconOption?, cineVerse: Boolean = false): DrawableResource {
+    if (cineVerse) return Res.drawable.app_logo_wordmark_cineverse
     val state by remember {
         AppIconRepository.ensureLoaded()
         AppIconRepository.state

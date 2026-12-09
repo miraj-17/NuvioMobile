@@ -259,6 +259,7 @@ object PartyRepository {
     }
 
     private fun startSession(party: ActiveParty, playback: PartyPlayback?) {
+        PartyChat.loadNotificationPreferences()
         val job = SupervisorJob(scope.coroutineContext[Job])
         val session = CoroutineScope(dispatcher + job)
         val partyChannel = PartyChannel(party.id, party.memberId)

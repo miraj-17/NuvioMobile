@@ -135,8 +135,8 @@ object PartyRepository {
         scope.launch {
             mutex.withLock {
                 val party = _state.value.party ?: return@withLock
-                stopSession()
-                runRemote { PartyApi.leave(party.id, deviceId()) }
+                val result = runRemote { PartyApi.leave(party.id, deviceId()) } ?: return@withLock
+                if (result.error == null) stopSession()
             }
         }
     }
@@ -145,6 +145,7 @@ object PartyRepository {
         scope.launch {
             mutex.withLock {
                 val party = _state.value.party ?: return@withLock
+                if (!party.isHost) return@withLock
                 val result = runRemote { PartyApi.end(party.id, deviceId()) } ?: return@withLock
                 if (result.error == null) stopSession()
             }

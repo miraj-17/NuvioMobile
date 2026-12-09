@@ -639,6 +639,7 @@ private fun AuthBrandLockup(
         AppBrandWordmark(
             contentDescription = null,
             modifier = Modifier.height(logoHeight),
+            cineVerse = true,
         )
         Spacer(modifier = Modifier.height(14.dp))
         Text(

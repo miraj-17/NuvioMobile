@@ -469,16 +469,17 @@ internal fun PartyActions(
 ) {
     var confirmEnd by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        DialogButton(
-            text = stringResource(Res.string.party_leave),
-            onClick = onLeave,
-            modifier = buttonModifier.fillMaxWidth(),
-        )
-        if (party.isHost && party.members.size > 1) {
+        if (party.isHost) {
             DialogButton(
                 text = stringResource(Res.string.party_end),
                 onClick = { confirmEnd = true },
                 style = DialogButtonStyle.Destructive,
+                modifier = buttonModifier.fillMaxWidth(),
+            )
+        } else {
+            DialogButton(
+                text = stringResource(Res.string.party_leave),
+                onClick = onLeave,
                 modifier = buttonModifier.fillMaxWidth(),
             )
         }

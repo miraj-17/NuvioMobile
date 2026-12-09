@@ -1,7 +1,5 @@
 package com.nuvio.app.features.party
 
-internal expect fun playPartyNotificationSound()
-
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.sync.SyncClientIdentity
 import kotlinx.coroutines.CancellationException
@@ -21,6 +19,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
 import kotlin.random.Random
+
+internal expect fun playPartyNotificationSound()
 
 enum class PartyChatStatus {
     Sent,

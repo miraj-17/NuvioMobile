@@ -668,7 +668,7 @@ private fun PartySoundToggle(
     Row(
         modifier = Modifier
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
-             .background(tokens.colors.surfaceCard)
+            .background(tokens.colors.surfaceCard)
             .cineVerseGlass(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
             .clickable(onClick = onToggle)
             .padding(horizontal = 12.dp, vertical = 7.dp),
@@ -712,12 +712,12 @@ private fun PartyNotificationHost() {
         launch {
             PartyRepository.events.collect { event ->
                 when (event) {
-                    is PartyEvent.MemberJoined -> showBanner("Watch party", joinedText.replace("%s", event.name))
-                    is PartyEvent.MemberLeft -> showBanner("Watch party", leftText.replace("%s", event.name))
-                    PartyEvent.Ended -> showBanner("Watch party", "The watch party has ended")
-                    PartyEvent.Removed -> showBanner("Watch party", "You were removed from the watch party")
-                    is PartyEvent.MediaChanged -> showBanner("Now watching", event.media.title)
-                    is PartyEvent.ControlChanged -> showBanner("Party controls", if (event.hostOnly) "Only the host can control playback" else "Everyone can control playback")
+                    is PartyEvent.MemberJoined -> { PartyChat.playNotificationSoundIfEnabled(); showBanner("Watch party", joinedText.replace("%s", event.name)) }
+                    is PartyEvent.MemberLeft -> { PartyChat.playNotificationSoundIfEnabled(); showBanner("Watch party", leftText.replace("%s", event.name)) }
+                    PartyEvent.Ended -> { PartyChat.playNotificationSoundIfEnabled(); showBanner("Watch party", "The watch party has ended") }
+                    PartyEvent.Removed -> { PartyChat.playNotificationSoundIfEnabled(); showBanner("Watch party", "You were removed from the watch party") }
+                    is PartyEvent.MediaChanged -> { PartyChat.playNotificationSoundIfEnabled(); showBanner("Now watching", event.media.title) }
+                    is PartyEvent.ControlChanged -> { PartyChat.playNotificationSoundIfEnabled(); showBanner("Party controls", if (event.hostOnly) "Only the host can control playback" else "Everyone can control playback") }
                 }
             }
         }

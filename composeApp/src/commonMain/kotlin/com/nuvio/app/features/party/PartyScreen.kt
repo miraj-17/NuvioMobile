@@ -11,6 +11,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,9 +31,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -66,6 +73,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.party_host_hint
+import nuvio.composeapp.generated.resources.party_chat_sound_off
+import nuvio.composeapp.generated.resources.party_chat_sound_on
+import nuvio.composeapp.generated.resources.party_member_joined
+import nuvio.composeapp.generated.resources.party_member_left
 import nuvio.composeapp.generated.resources.party_hosted_by
 import nuvio.composeapp.generated.resources.party_join_action
 import nuvio.composeapp.generated.resources.party_join_description
@@ -192,6 +203,7 @@ private fun PartyRoom(
     val tokens = MaterialTheme.nuvio
     val state by PartyRepository.state.collectAsStateWithLifecycle()
     val unread by PartyChat.unread.collectAsStateWithLifecycle()
+    val soundEnabled by PartyChat.soundEnabled.collectAsStateWithLifecycle()
     val party = state.party ?: return
     var showChat by rememberSaveable { mutableStateOf(unread > 0) }
     PartyPage(onBack = onBack) {
@@ -199,8 +211,12 @@ private fun PartyRoom(
             chatSelected = showChat,
             unread = unread,
             onSelect = { showChat = it },
-            modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
+            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
         )
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            PartySoundToggle(enabled = soundEnabled, onToggle = { PartyChat.setSoundEnabled(!soundEnabled) })
+        }
+        PartyNotificationHost()
         AnimatedContent(
             targetState = showChat,
             transitionSpec = { fadeIn(tween(200, delayMillis = 90)) togetherWith fadeOut(tween(90)) },
@@ -637,6 +653,102 @@ private fun PartyContent(
                 onEnd = PartyRepository::end,
                 buttonModifier = Modifier.height(52.dp),
             )
+        }
+    }
+}
+
+
+@Composable
+private fun PartySoundToggle(
+    enabled: Boolean,
+    onToggle: () -> Unit,
+) {
+    val tokens = MaterialTheme.nuvio
+    Row(
+        modifier = Modifier
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+            .background(tokens.colors.surfaceCard)
+            .clickable(onClick = onToggle)
+            .padding(horizontal = 12.dp, vertical = 7.dp),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = if (enabled) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
+            contentDescription = null,
+            tint = if (enabled) tokens.colors.accent else tokens.colors.textMuted,
+        )
+        Text(
+            text = stringResource(if (enabled) Res.string.party_chat_sound_on else Res.string.party_chat_sound_off),
+            style = MaterialTheme.typography.labelMedium,
+            color = tokens.colors.textSecondary,
+        )
+    }
+}
+
+@Composable
+private fun PartyNotificationHost() {
+    var banner by remember { mutableStateOf<Pair<String, String>?>(null) }
+    val scope = rememberCoroutineScope()
+    var dismissJob by remember { mutableStateOf<Job?>(null) }
+    val joinedText = stringResource(Res.string.party_member_joined, "%s")
+    val leftText = stringResource(Res.string.party_member_left, "%s")
+    val showBanner: (String, String) -> Unit = { title, message ->
+        dismissJob?.cancel()
+        banner = title to message
+        dismissJob = scope.launch {
+            delay(3600)
+            banner = null
+        }
+    }
+    LaunchedEffect(Unit) {
+        launch {
+            PartyChat.incoming.collect { message ->
+                showBanner(message.name.ifBlank { "New message" }, message.body)
+            }
+        }
+        launch {
+            PartyRepository.events.collect { event ->
+                when (event) {
+                    is PartyEvent.MemberJoined -> showBanner("Watch party", joinedText.replace("%s", event.name))
+                    is PartyEvent.MemberLeft -> showBanner("Watch party", leftText.replace("%s", event.name))
+                    PartyEvent.Ended -> showBanner("Watch party", "The watch party has ended")
+                    PartyEvent.Removed -> showBanner("Watch party", "You were removed from the watch party")
+                    is PartyEvent.MediaChanged -> showBanner("Now watching", event.media.title)
+                    is PartyEvent.ControlChanged -> showBanner("Party controls", if (event.hostOnly) "Only the host can control playback" else "Everyone can control playback")
+                }
+            }
+        }
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        visible = banner != null,
+        enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { -it / 2 },
+        exit = fadeOut(tween(150)),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        val current = banner
+        if (current != null) {
+            val tokens = MaterialTheme.nuvio
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 10.dp)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                    .background(tokens.colors.surfaceCard)
+                    .padding(start = 14.dp, top = 11.dp, end = 8.dp, bottom = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(current.first, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = tokens.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(current.second, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = "Dismiss notification",
+                    tint = tokens.colors.textMuted,
+                    modifier = Modifier.clickable { dismissJob?.cancel(); banner = null }.padding(8.dp),
+                )
+            }
         }
     }
 }

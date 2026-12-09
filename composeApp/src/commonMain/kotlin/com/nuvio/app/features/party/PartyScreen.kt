@@ -148,8 +148,7 @@ private fun PartyHome(
         joined = null
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        AnimatedContent(
+    AnimatedContent(
         targetState = mode == PartyScreenMode.Party,
         transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(150)) },
         modifier = Modifier.fillMaxSize(),
@@ -195,11 +194,6 @@ private fun PartyHome(
                 }
             }
         }
-        PartyNotificationHost(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 100.dp),
-        )
     }
 }
 
@@ -215,6 +209,7 @@ private fun PartyRoom(
     val party = state.party ?: return
     var showChat by rememberSaveable { mutableStateOf(unread > 0) }
     PartyPage(onBack = onBack) {
+        PartyNotificationHost()
         PartyTabs(
             chatSelected = showChat,
             unread = unread,
@@ -695,7 +690,7 @@ private fun PartySoundToggle(
 }
 
 @Composable
-private fun PartyNotificationHost(modifier: Modifier = Modifier) {
+private fun PartyNotificationHost() {
     var banner by remember { mutableStateOf<Pair<String, String>?>(null) }
     val scope = rememberCoroutineScope()
     var dismissJob by remember { mutableStateOf<Job?>(null) }
@@ -738,7 +733,7 @@ private fun PartyNotificationHost(modifier: Modifier = Modifier) {
         if (current != null) {
             val tokens = MaterialTheme.nuvio
             Row(
-                modifier = modifier
+                modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 10.dp)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))

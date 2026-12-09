@@ -6,6 +6,8 @@ import com.nuvio.app.features.audiosync.AudioSyncFallback
 import com.nuvio.app.features.autosync.AutoSyncPreferencesAndroid
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import androidx.compose.ui.graphics.Color
+import com.wexpa.liquidglass.LiquidGlassTheme
 
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
@@ -157,7 +159,13 @@ open class MainActivity : AppCompatActivity() {
         handleIncomingAppIntent(intent)
 
         setContent {
-            App()
+            LiquidGlassTheme(
+                dark = true,
+                background = Color(0xFF08070D),
+                renderScale = 0.75f,
+            ) {
+                App()
+            }
         }
     }
 

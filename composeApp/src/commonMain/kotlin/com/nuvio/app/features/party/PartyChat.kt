@@ -8,6 +8,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -59,6 +62,21 @@ object PartyChat {
 
     private val _unread = MutableStateFlow(0)
     val unread: StateFlow<Int> = _unread.asStateFlow()
+
+    private val _incoming = MutableSharedFlow<PartyChatMessage>(extraBufferCapacity = 8)
+    val incoming: SharedFlow<PartyChatMessage> = _incoming.asSharedFlow()
+
+    private val _soundEnabled = MutableStateFlow(true)
+    val soundEnabled: StateFlow<Boolean> = _soundEnabled.asStateFlow()
+
+    fun loadNotificationPreferences() {
+        _soundEnabled.value = com.nuvio.app.features.settings.ThemeSettingsStorage.loadPartyChatSoundEnabled() ?: true
+    }
+
+    fun setSoundEnabled(enabled: Boolean) {
+        _soundEnabled.value = enabled
+        com.nuvio.app.features.settings.ThemeSettingsStorage.savePartyChatSoundEnabled(enabled)
+    }
 
     val draft = MutableStateFlow("")
 
@@ -194,6 +212,10 @@ object PartyChat {
         val fromOthers = result.added.filterNot { it.mine }
         if (fromOthers.isEmpty()) return
         _unread.update { it + fromOthers.size }
+        fromOthers.forEach { message ->
+            _incoming.tryEmit(message)
+            if (_soundEnabled.value) playPartyNotificationSound()
+        }
     }
 
     private fun setStatus(key: String, status: PartyChatStatus) {

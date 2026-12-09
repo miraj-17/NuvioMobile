@@ -29,7 +29,7 @@ internal val AppIconOption.previewResource: DrawableResource
 
 internal val AppIconOption.wordmarkResource: DrawableResource
     get() = when (this) {
-        AppIconOption.ORIGINAL -> Res.drawable.app_logo_wordmark_cineverse
+        AppIconOption.ORIGINAL -> Res.drawable.app_logo_wordmark
         AppIconOption.GOLD -> Res.drawable.app_logo_wordmark_gold
         AppIconOption.ARCTIC_BLUE -> Res.drawable.app_logo_wordmark_arctic_blue
         AppIconOption.EMERALD -> Res.drawable.app_logo_wordmark_emerald

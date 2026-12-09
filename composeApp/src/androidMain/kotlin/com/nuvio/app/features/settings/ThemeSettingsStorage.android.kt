@@ -84,6 +84,15 @@ actual object ThemeSettingsStorage {
             ?.apply()
     }
 
+    actual fun loadPartyChatSoundEnabled(): Boolean? =
+        preferences?.let { prefs ->
+            if (prefs.contains(partyChatSoundEnabledKey)) prefs.getBoolean(partyChatSoundEnabledKey, true) else null
+        }
+
+    actual fun savePartyChatSoundEnabled(enabled: Boolean) {
+        preferences?.edit()?.putBoolean(partyChatSoundEnabledKey, enabled)?.apply()
+    }
+
     actual fun loadLiquidGlassNativeTabBarEnabled(): Boolean? =
         preferences?.let { prefs ->
             val key = ProfileScopedKey.of(liquidGlassNativeTabBarEnabledKey)

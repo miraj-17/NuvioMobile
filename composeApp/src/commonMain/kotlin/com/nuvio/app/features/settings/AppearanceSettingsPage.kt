@@ -14,6 +14,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.AppTheme
+import com.nuvio.app.core.ui.isLiquidGlassNativeTabBarSupported
 import com.nuvio.app.core.ui.NuvioBottomSheetActionRow
 import com.nuvio.app.core.ui.NuvioModalBottomSheet
 import com.nuvio.app.core.ui.NuvioStatusModal
@@ -73,6 +76,10 @@ internal fun LazyListScope.appearanceSettingsContent(
         }
     }
     item {
+        val glassTabBarEnabled by ThemeSettingsRepository.liquidGlassNativeTabBarEnabled.collectAsState()
+        val navBarStyle by ThemeSettingsRepository.navBarStyle.collectAsState()
+        val navBarGlow by ThemeSettingsRepository.navBarGlowEnabled.collectAsState()
+        var showNavBarStyleSheet by remember { mutableStateOf(false) }
         var showLanguageSheet by remember { mutableStateOf(false) }
         var showLanguageRestartDialog by remember { mutableStateOf(false) }
         val layoutDirection = LocalLayoutDirection.current
@@ -82,6 +89,25 @@ internal fun LazyListScope.appearanceSettingsContent(
             isTablet = isTablet,
         ) {
             SettingsGroup(isTablet = isTablet) {
+                if (isLiquidGlassNativeTabBarSupported) {
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.settings_appearance_liquid_glass),
+                        description = stringResource(Res.string.settings_appearance_liquid_glass_description),
+                        checked = glassTabBarEnabled,
+                        isTablet = isTablet,
+                        onCheckedChange = ThemeSettingsRepository::setLiquidGlassNativeTabBar,
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                }
+                if (!isIos) {
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.settings_appearance_nav_bar_style),
+                        description = stringResource(navBarStyle.labelRes),
+                        isTablet = isTablet,
+                        onClick = { showNavBarStyleSheet = true },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                }
                 SettingsSwitchRow(
                     title = stringResource(Res.string.settings_appearance_amoled_black),
                     description = stringResource(Res.string.settings_appearance_amoled_description),
@@ -115,6 +141,17 @@ internal fun LazyListScope.appearanceSettingsContent(
                     onClick = { showLanguageSheet = true },
                 )
             }
+        }
+
+        if (showNavBarStyleSheet && !isIos) {
+            NavigationBarSettingsSheet(
+                isTablet = isTablet,
+                selectedStyle = navBarStyle,
+                onStyleSelected = ThemeSettingsRepository::setNavBarStyle,
+                glowEnabled = navBarGlow,
+                onGlowChanged = ThemeSettingsRepository::setNavBarGlowEnabled,
+                onDismiss = { showNavBarStyleSheet = false },
+            )
         }
 
         if (showLanguageSheet) {

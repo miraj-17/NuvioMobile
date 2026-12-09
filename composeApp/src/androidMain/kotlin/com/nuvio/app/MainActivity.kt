@@ -162,7 +162,7 @@ open class MainActivity : AppCompatActivity() {
             LiquidGlassTheme(
                 dark = true,
                 background = Color(0xFF08070D),
-                renderScale = 0.75f,
+                renderScale = 1f,
             ) {
                 App()
             }

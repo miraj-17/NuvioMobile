@@ -80,6 +80,10 @@ object PartyChat {
         com.nuvio.app.features.settings.ThemeSettingsStorage.savePartyChatSoundEnabled(enabled)
     }
 
+    fun playNotificationSoundIfEnabled() {
+        if (_soundEnabled.value) playPartyNotificationSound()
+    }
+
     val draft = MutableStateFlow("")
 
     private var room: PartyChatRoom? = null
@@ -216,7 +220,7 @@ object PartyChat {
         _unread.update { it + fromOthers.size }
         fromOthers.forEach { message ->
             _incoming.tryEmit(message)
-            if (_soundEnabled.value) playPartyNotificationSound()
+            playNotificationSoundIfEnabled()
         }
     }
 

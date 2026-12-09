@@ -695,7 +695,6 @@ private fun PartyNotificationHost() {
     val scope = rememberCoroutineScope()
     var dismissJob by remember { mutableStateOf<Job?>(null) }
     val joinedText = stringResource(Res.string.party_member_joined, "%s")
-    val leftText = stringResource(Res.string.party_member_left, "%s")
     val showBanner: (String, String) -> Unit = { title, message ->
         dismissJob?.cancel()
         banner = title to message

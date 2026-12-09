@@ -39,7 +39,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
@@ -66,6 +66,7 @@ import com.nuvio.app.core.ui.DialogButtonStyle
 import com.nuvio.app.core.ui.NuvioScreen
 import com.nuvio.app.core.ui.NuvioScreenHeader
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.core.ui.cineVerseGlass
 import com.nuvio.app.core.ui.nuvioPlatformExtraTopPadding
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
 import kotlinx.coroutines.Job
@@ -667,7 +668,8 @@ private fun PartySoundToggle(
     Row(
         modifier = Modifier
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
-            .background(tokens.colors.surfaceCard)
+             .background(tokens.colors.surfaceCard)
+            .cineVerseGlass(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
             .clickable(onClick = onToggle)
             .padding(horizontal = 12.dp, vertical = 7.dp),
         horizontalArrangement = Arrangement.spacedBy(7.dp),
@@ -735,6 +737,7 @@ private fun PartyNotificationHost() {
                     .padding(bottom = 10.dp)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
                     .background(tokens.colors.surfaceCard)
+                    .cineVerseGlass(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
                     .padding(start = 14.dp, top = 11.dp, end = 8.dp, bottom = 11.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
